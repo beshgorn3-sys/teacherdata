@@ -11,13 +11,11 @@ const firebaseConfig = {
   appId: "1:657934251122:web:c52c96bc2cbf0939e07eeb"
 };
 
-// استيراد Firebase من CDN (compat mode للسهولة)
 const firebaseScripts = [
   'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js'
 ];
 
-// تحميل مكتبات Firebase ثم تهيئة الاتصال
 let db = null;
 
 function initFirebase(callback) {
@@ -28,9 +26,7 @@ function initFirebase(callback) {
     s.onload = () => {
       loaded++;
       if (loaded === firebaseScripts.length) {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
-        }
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
         console.log('✅ Firebase متصل:', firebaseConfig.projectId);
         if (callback) callback();
@@ -40,11 +36,11 @@ function initFirebase(callback) {
   });
 }
 
-// مكتبات تصدير PDF و CSV
+// تحميل مكتبات التصدير
 function loadExportLibraries(callback) {
   const libs = [
-    'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-    'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'
+    'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
   ];
   let loaded = 0;
   libs.forEach(src => {

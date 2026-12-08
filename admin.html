@@ -17,7 +17,6 @@ body { background: var(--bg); min-height: 100vh; padding: 15px; }
 .header h1 { font-size: 1.4rem; margin-bottom: 4px; }
 .header p { font-size: 0.85rem; opacity: 0.9; }
 
-/* التبويبات الداخلية */
 .tabs { display: flex; gap: 5px; padding: 12px; background: #f9fafc; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .tab { padding: 11px 22px; border: none; background: transparent; border-radius: 8px; cursor: pointer; font-weight: 700; color: #666; font-family: 'Tajawal'; transition: 0.25s; font-size: 0.92rem; }
 .tab:hover { background: #eef2f7; }
@@ -26,7 +25,6 @@ body { background: var(--bg); min-height: 100vh; padding: 15px; }
 .panel { display: none; padding: 20px; }
 .panel.active { display: block; }
 
-/* أدوات البحث */
 .toolbar { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; align-items: flex-end; }
 .toolbar .form-group { flex: 1; min-width: 180px; }
 .form-group { display: flex; flex-direction: column; }
@@ -42,7 +40,6 @@ body { background: var(--bg); min-height: 100vh; padding: 15px; }
 .btn-warning { background: var(--warning); color: white; }
 .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
 
-/* جدول */
 .table-wrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
 table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 th { background: var(--primary); color: white; padding: 10px; text-align: right; white-space: nowrap; font-weight: 700; }
@@ -51,7 +48,6 @@ tr:nth-child(even) td { background: #f8fafc; }
 tr:hover td { background: #e8f1fa !important; }
 .empty-msg { text-align: center; padding: 50px; color: #999; }
 
-/* إعدادات التصدير */
 .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .settings-box { background: #f9fafc; padding: 20px; border-radius: 10px; border: 1px solid var(--border); }
 .settings-box h3 { color: var(--primary); margin-bottom: 15px; font-size: 1rem; }
@@ -60,19 +56,17 @@ tr:hover td { background: #e8f1fa !important; }
 .color-row input[type="color"] { width: 50px; height: 38px; border: 1.5px solid var(--border); border-radius: 6px; cursor: pointer; padding: 2px; }
 .color-row input[type="text"] { flex: 1; }
 
-/* إحصائيات */
 .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
 .stat-card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-right: 4px solid var(--secondary); }
 .stat-card h4 { color: #666; font-size: 0.85rem; margin-bottom: 6px; }
 .stat-card .value { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
 
-/* التحميل */
 .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center; color: white; flex-direction: column; gap: 15px; }
 .loading-overlay.show { display: flex; }
 .spinner { width: 55px; height: 55px; border: 5px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.msg { padding: 12px 18px; border-radius: 8px; margin: 10px 0; font-weight: 500; display: none; }
+.msg { padding: 12px 18px; border-radius: 8px; margin: 10px 0; font-weight: 500; display: none; white-space: pre-line; }
 .msg.show { display: block; }
 .msg.success { background: #d4edda; color: #155724; }
 .msg.error { background: #f8d7da; color: #721c24; }
@@ -123,7 +117,6 @@ tr:hover td { background: #e8f1fa !important; }
   <!-- لوحة التصدير -->
   <div class="panel" id="panel-export">
     <div class="settings-grid">
-      <!-- إعدادات الرؤوس -->
       <div class="settings-box">
         <h3>🎨 إعدادات رؤوس الأعمدة</h3>
         <div class="form-group">
@@ -150,7 +143,6 @@ tr:hover td { background: #e8f1fa !important; }
         </div>
       </div>
 
-      <!-- إعدادات الصفوف -->
       <div class="settings-box">
         <h3>📊 إعدادات الصفوف</h3>
         <div class="form-group">
@@ -181,19 +173,16 @@ tr:hover td { background: #e8f1fa !important; }
       </div>
     </div>
 
-    <!-- اختيار الأعمدة -->
     <div class="settings-box" style="margin-top: 20px;">
       <h3>📋 الأعمدة التي تريد تصديرها</h3>
       <div id="columnsCheckboxes" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px;"></div>
     </div>
 
-    <!-- معاينة -->
     <div class="settings-box" style="margin-top: 20px;">
       <h3>👁️ معاينة (أول 5 صفوف)</h3>
       <div class="table-wrapper" id="previewWrapper"><div class="empty-msg">لا توجد بيانات</div></div>
     </div>
 
-    <!-- أزرار التصدير -->
     <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
       <button class="btn btn-success" onclick="exportPDF()" style="flex:1; padding: 15px; font-size: 1rem;">📄 تصدير PDF</button>
       <button class="btn btn-primary" onclick="exportCSV()" style="flex:1; padding: 15px; font-size: 1rem;">📊 تصدير CSV</button>
@@ -209,9 +198,7 @@ tr:hover td { background: #e8f1fa !important; }
 // الحالة العامة
 // ============================================================
 let allRecords = [];
-let currentSettings = null;
 
-// جميع الأعمدة المتاحة (بنفس ترتيب جدول كوادر)
 const ALL_COLUMNS = [
   { key: 'serial',             label: 'م',                                default: true  },
   { key: 'school',             label: 'المدرسة',                          default: true  },
@@ -241,14 +228,13 @@ const ALL_COLUMNS = [
   { key: 'notes',              label: 'ملاحظات',                          default: false }
 ];
 
-// تهيئة Firebase + تحميل مكتبات التصدير
 initFirebase(() => {
   console.log('✅ Firebase متصل');
   loadSettings();
   buildColumnsCheckboxes();
   loadRecords();
+  loadExportLibraries(() => console.log('✅ مكتبات التصدير جاهزة'));
 });
-loadExportLibraries(() => console.log('✅ مكتبات التصدير جاهزة'));
 
 // ============================================================
 // التبويبات
@@ -262,7 +248,7 @@ function switchTab(name, btn) {
 }
 
 // ============================================================
-// تحميل السجلات من Firebase
+// تحميل السجلات
 // ============================================================
 async function loadRecords() {
   if (!db) { showMsg('recordsMsg', 'error', 'Firebase غير متصل'); return; }
@@ -273,10 +259,8 @@ async function loadRecords() {
     snap.forEach(doc => {
       const d = doc.data();
       d._id = doc.id;
-      d.serial = allRecords.length + 1;
       allRecords.push(d);
     });
-    // ترتيب حسب التاريخ تصاعدياً للتسلسل
     allRecords.sort((a, b) => {
       const ta = a.createdAt?.seconds || 0;
       const tb = b.createdAt?.seconds || 0;
@@ -303,9 +287,6 @@ function updateStats() {
   document.getElementById('statFemales').textContent = allRecords.filter(r => r.gender === 'أنثى').length;
 }
 
-// ============================================================
-// عرض الجدول
-// ============================================================
 function getFilteredRecords() {
   const q = (document.getElementById('searchBox').value || '').toLowerCase().trim();
   if (!q) return allRecords;
@@ -334,7 +315,7 @@ function renderTable() {
 }
 
 // ============================================================
-// إعدادات التصدير - الحفظ والتحميل من localStorage
+// الإعدادات
 // ============================================================
 function buildColumnsCheckboxes() {
   const box = document.getElementById('columnsCheckboxes');
@@ -428,7 +409,6 @@ function renderPreview() {
   wrapper.innerHTML = html;
 }
 
-// تحديث المعاينة عند تغيير أي إعداد
 document.addEventListener('input', (e) => {
   if (e.target.closest('#panel-export')) renderPreview();
 });
@@ -437,23 +417,31 @@ document.addEventListener('change', (e) => {
 });
 
 // ============================================================
-// تصدير CSV
+// ✅ تصدير CSV - يدعم العربية + اتجاه RTL
 // ============================================================
 function exportCSV() {
   const rows = getFilteredRecords();
   if (rows.length === 0) { showMsg('exportMsg', 'error', 'لا توجد بيانات'); return; }
+  
   const s = getSettingsFromUI();
   const cols = ALL_COLUMNS.filter(c => s.columns.includes(c.key));
 
-  // BOM لدعم العربية في Excel
-  let csv = '\uFEFF';
-  csv += cols.map(c => `"${c.label}"`).join(',') + '\n';
+  // عكس ترتيب الأعمدة ليظهر من اليمين لليسار في Excel
+  const reversedCols = [...cols].reverse();
+  
+  let csv = '\uFEFF'; // BOM لدعم العربية
+  csv += 'sep=,\r\n'; // إخبار Excel بالمحدد
+  
+  // الرؤوس
+  csv += reversedCols.map(c => `"${c.label}"`).join(',') + '\r\n';
+  
+  // الصفوف
   rows.forEach(r => {
-    csv += cols.map(c => {
+    csv += reversedCols.map(c => {
       let v = r[c.key] ?? '';
       v = String(v).replace(/"/g, '""');
       return `"${v}"`;
-    }).join(',') + '\n';
+    }).join(',') + '\r\n';
   });
 
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -463,93 +451,162 @@ function exportCSV() {
   a.download = `بيانات_المعلمين_${new Date().toISOString().slice(0,10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
-  showMsg('exportMsg', 'success', `✅ تم تصدير ${rows.length} سجل كـ CSV`);
+  
+  showMsg('exportMsg', 'success', 
+    `✅ تم تصدير ${rows.length} سجل كـ CSV\n` +
+    `⚠️ ملاحظة: صيغة CSV لا تدعم الألوان والخطوط (قيود في الصيغة نفسها).\n` +
+    `للتنسيق الكامل استخدم تصدير PDF.`
+  );
 }
 
 // ============================================================
-// تصدير PDF
+// ✅ تصدير PDF - عبر html2canvas (يدعم العربية والألوان)
 // ============================================================
-function exportPDF() {
-  if (!window.jspdf) { showMsg('exportMsg', 'error', 'مكتبة PDF لم تُحمّل بعد، انتظر قليلاً'); return; }
+async function exportPDF() {
+  if (!window.jspdf || !window.html2canvas) {
+    showMsg('exportMsg', 'error', '❌ المكتبات لم تُحمّل بعد، انتظر لحظة وأعد المحاولة');
+    return;
+  }
   const rows = getFilteredRecords();
   if (rows.length === 0) { showMsg('exportMsg', 'error', 'لا توجد بيانات'); return; }
 
   const s = getSettingsFromUI();
   const cols = ALL_COLUMNS.filter(c => s.columns.includes(c.key));
+  
+  showLoading('جاري إنشاء PDF... قد يستغرق بضع ثوانٍ');
 
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation: cols.length > 6 ? 'landscape' : 'portrait', unit: 'pt', format: 'a4' });
+  try {
+    const isLandscape = cols.length > 6;
+    const pageWidth  = isLandscape ? 1123 : 794;
+    const padding = 30;
 
-  // العنوان
-  doc.setFontSize(16);
-  doc.setTextColor(26, 58, 92);
-  doc.text('سجل بيانات المعلمين', doc.internal.pageSize.width / 2, 40, { align: 'center' });
-  doc.setFontSize(10);
-  doc.setTextColor(120, 120, 120);
-  doc.text(`التاريخ: ${new Date().toLocaleDateString('ar-SY')}  |  عدد السجلات: ${rows.length}`, doc.internal.pageSize.width / 2, 58, { align: 'center' });
+    const container = document.createElement('div');
+    container.style.cssText = `
+      position: fixed; top: -10000px; left: -10000px;
+      width: ${pageWidth}px; background: white;
+      padding: ${padding}px; box-sizing: border-box;
+      direction: rtl; font-family: 'Tajawal', sans-serif;
+    `;
 
-  // تحويل الألوان HEX إلى RGB
-  const hexToRgb = (hex) => {
-    const m = hex.replace('#', '').match(/.{2}/g);
-    return m ? m.map(x => parseInt(x, 16)) : [0, 0, 0];
-  };
+    let html = `
+      <div style="text-align:center; margin-bottom:20px;">
+        <h1 style="color:#1a3a5c; font-size:22px; margin:0 0 8px;">سجل بيانات المعلمين</h1>
+        <p style="color:#888; font-size:12px; margin:0;">
+          التاريخ: ${new Date().toLocaleDateString('ar-SY')} &nbsp;|&nbsp; عدد السجلات: ${rows.length}
+        </p>
+      </div>
+    `;
 
-  const headerBg = hexToRgb(s.headerBgColor);
-  const headerColor = hexToRgb(s.headerFontColor);
-  const bodyColor = hexToRgb(s.bodyFontColor);
-  const oddColor = hexToRgb(s.oddRowColor);
-  const evenColor = hexToRgb(s.evenRowColor);
+    html += `<table style="width:100%; border-collapse:collapse; direction:rtl; table-layout:auto;">`;
+    html += `<thead><tr>`;
+    cols.forEach(c => {
+      html += `<th style="
+        background:${s.headerBgColor};
+        color:${s.headerFontColor};
+        font-size:${s.headerFontSize}pt;
+        text-align:${s.headerAlign};
+        padding:8px 6px;
+        border:1px solid #b0b8c0;
+        font-weight:700;
+        white-space:nowrap;
+      ">${c.label}</th>`;
+    });
+    html += `</tr></thead><tbody>`;
 
-  const body = rows.map(r => cols.map(c => String(r[c.key] ?? '')));
-  const head = [cols.map(c => c.label)];
+    rows.forEach((r, i) => {
+      const bg = i % 2 === 0 ? s.oddRowColor : s.evenRowColor;
+      html += `<tr>`;
+      cols.forEach(c => {
+        html += `<td style="
+          background:${bg};
+          color:${s.bodyFontColor};
+          font-size:${s.bodyFontSize}pt;
+          padding:6px 5px;
+          border:1px solid #d0d8e0;
+          text-align:${s.headerAlign};
+        ">${r[c.key] ?? ''}</td>`;
+      });
+      html += `</tr>`;
+    });
+    html += `</tbody></table>`;
 
-  doc.autoTable({
-    head: head,
-    body: body,
-    startY: 75,
-    theme: 'grid',
-    styles: {
-      font: 'helvetica',
-      fontSize: s.bodyFontSize,
-      textColor: bodyColor,
-      halign: s.headerAlign,
-      cellPadding: 5,
-      lineColor: [200, 200, 200],
-      lineWidth: 0.5
-    },
-    headStyles: {
-      fillColor: headerBg,
-      textColor: headerColor,
-      fontSize: s.headerFontSize,
-      fontStyle: 'bold',
-      halign: s.headerAlign
-    },
-    alternateRowStyles: {
-      fillColor: evenColor
-    },
-    bodyStyles: {
-      fillColor: oddColor
-    },
-    didParseCell: (data) => {
-      if (data.section === 'body') {
-        // تطبيق لون الصفوف الفردية/الزوجية
-        data.cell.styles.fillColor = (data.row.index % 2 === 0) ? oddColor : evenColor;
+    html += `<p style="text-align:center; color:#999; font-size:10px; margin-top:15px;">
+      تم إنشاء هذا الملف بواسطة نظام إدارة المعلمين
+    </p>`;
+
+    container.innerHTML = html;
+    document.body.appendChild(container);
+
+    const canvas = await html2canvas(container, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false
+    });
+
+    document.body.removeChild(container);
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({
+      orientation: isLandscape ? 'landscape' : 'portrait',
+      unit: 'mm',
+      format: 'a4'
+    });
+
+    const pdfW = pdf.internal.pageSize.getWidth();
+    const pdfH = pdf.internal.pageSize.getHeight();
+    const margin = 8;
+    const imgW = pdfW - margin * 2;
+    const imgRatio = canvas.height / canvas.width;
+    const fullImgH = imgW * imgRatio;
+
+    if (fullImgH <= pdfH - margin * 2) {
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      pdf.addImage(imgData, 'JPEG', margin, margin, imgW, fullImgH);
+    } else {
+      const usableH = pdfH - margin * 2;
+      const sliceHeightPx = Math.floor(canvas.width * (usableH / imgW));
+      
+      let y = 0;
+      let page = 0;
+      
+      while (y < canvas.height) {
+        const sliceH = Math.min(sliceHeightPx, canvas.height - y);
+        
+        const sliceCanvas = document.createElement('canvas');
+        sliceCanvas.width = canvas.width;
+        sliceCanvas.height = sliceH;
+        const ctx = sliceCanvas.getContext('2d');
+        ctx.drawImage(canvas, 0, y, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+        
+        const sliceData = sliceCanvas.toDataURL('image/jpeg', 0.95);
+        const sliceDisplayH = (sliceH * imgW) / canvas.width;
+        
+        if (page > 0) pdf.addPage();
+        pdf.addImage(sliceData, 'JPEG', margin, margin, imgW, sliceDisplayH);
+        
+        y += sliceH;
+        page++;
       }
-    },
-    margin: { top: 75, left: 20, right: 20, bottom: 30 }
-  });
+    }
 
-  // ترقيم الصفحات
-  const pageCount = doc.internal.getNumberOfPages();
-  for (let i = 1; i <= pageCount; i++) {
-    doc.setPage(i);
-    doc.setFontSize(8);
-    doc.setTextColor(150);
-    doc.text(`صفحة ${i} من ${pageCount}`, doc.internal.pageSize.width - 40, doc.internal.pageSize.height - 15);
+    const totalPages = pdf.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      pdf.setPage(i);
+      pdf.setFontSize(8);
+      pdf.setTextColor(150);
+      pdf.text(`${i} / ${totalPages}`, pdfW / 2, pdfH - 4, { align: 'center' });
+    }
+
+    pdf.save(`بيانات_المعلمين_${new Date().toISOString().slice(0,10)}.pdf`);
+    showMsg('exportMsg', 'success', `✅ تم تصدير ${rows.length} سجل كـ PDF`);
+
+  } catch (err) {
+    console.error('PDF Error:', err);
+    showMsg('exportMsg', 'error', '❌ خطأ في إنشاء PDF: ' + err.message);
+  } finally {
+    hideLoading();
   }
-
-  doc.save(`بيانات_المعلمين_${new Date().toISOString().slice(0,10)}.pdf`);
-  showMsg('exportMsg', 'success', `✅ تم تصدير ${rows.length} سجل كـ PDF`);
 }
 
 // ============================================================
@@ -565,7 +622,7 @@ function showMsg(id, type, text) {
   if (!el) return;
   el.className = 'msg show ' + type;
   el.textContent = text;
-  setTimeout(() => el.classList.remove('show'), 6000);
+  setTimeout(() => el.classList.remove('show'), 8000);
 }
 </script>
 </body>

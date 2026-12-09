@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل بيانات المعلم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #1a3a5c; --secondary: #2d7dd2; --accent: #27ae60;
+  --bg: #eef2f7; --card: #fff; --text: #2c3e50; --border: #d0d8e0; --danger: #e74c3c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+body { background: var(--bg); min-height: 100vh; padding: 15px; }
+.container { background: var(--card); max-width: 950px; margin: 0 auto; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.12); overflow: hidden; }
+.progress-container { height: 6px; background: #e0e0e0; position: relative; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--secondary), var(--accent)); transition: width 0.4s; width: 0; }
+.header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 25px; text-align: center; position: relative; }
+.header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+.header p { font-size: 0.88rem; opacity: 0.9; }
+.draft-badge { position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; }
+.form-step { display: none; padding: 25px 30px; animation: fadeIn 0.4s; }
+.form-step.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid var(--bg); }
+.step-number { background: var(--secondary); color: white; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; box-shadow: 0 4px 10px rgba(45,125,210,0.3); }
+.step-title { font-size: 1.15rem; color: var(--primary); font-weight: 700; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.form-group { display: flex; flex-direction: column; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label { margin-bottom: 5px; font-weight: 500; font-size: 0.88rem; color: var(--text); }
+.form-group label .req { color: var(--danger); }
+.form-group input, .form-group select, .form-group textarea {
+  padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 8px;
+  font-size: 0.92rem; background: #fafbfc; font-family: 'Tajawal'; transition: 0.2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none; border-color: var(--secondary); background: white;
+  box-shadow: 0 0 0 3px rgba(45,125,210,0.12);
+}
+.form-group input.valid { border-color: var(--accent); }
+.form-group input.invalid { border-color: var(--danger); }
+.form-group textarea { resize: vertical; min-height: 70px; }
+.form-group input.ltr { direction: ltr; text-align: right; font-family: monospace; }
+.form-group .error-text { color: var(--danger); font-size: 0.78rem; margin-top: 3px; display: none; }
+.form-group .error-text.show { display: block; }
+.nav-buttons { display: flex; justify-content: space-between; align-items: center; padding: 18px 30px; background: #f9fafc; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
+.btn { padding: 11px 26px; border: none; border-radius: 8px; font-size: 0.93rem; font-weight: 700; cursor: pointer; transition: 0.25s; font-family: 'Tajawal'; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.15); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-prev { background: #e0e0e0; color: #555; }
+.btn-next { background: linear-gradient(135deg, var(--secondary), var(--primary)); color: white; }
+.btn-submit { background: linear-gradient(135deg, var(--accent), #1e8449); color: white; padding: 15px 40px; font-size: 1.05rem; }
+.btn-ghost { background: transparent; color: #666; border: 1.5px solid var(--border); }
+.step-indicator { font-size: 0.85rem; color: #7f8c8d; }
+.success-screen { display: none; text-align: center; padding: 50px 30px; }
+.success-screen.show { display: block; animation: fadeIn 0.5s; }
+.success-icon { width: 90px; height: 90px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; margin: 0 auto 20px; box-shadow: 0 10px 30px rgba(39,174,96,0.4); animation: pop 0.5s ease; }
+@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.success-screen h2 { color: var(--accent); margin-bottom: 10px; }
+.success-screen p { color: #666; margin-bottom: 25px; }
+.loading-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center; color: white; flex-direction: column; gap: 15px; }
+.loading-overlay.show { display: flex; }
+.spinner { width: 55px; height: 55px; border: 5px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.connection-status { position: fixed; bottom: 15px; left: 15px; padding: 8px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; z-index: 9998; background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
+.connection-status.online { color: var(--accent); }
+.connection-status.offline { color: var(--danger); }
+@media (max-width: 700px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .form-step { padding: 18px; }
+  .nav-buttons { padding: 15px; }
+  .header h1 { font-size: 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div id="loadingText">جاري حفظ البيانات...</div>
+</div>
+
+<div class="connection-status offline" id="connectionStatus">⚪ جاري الاتصال...</div>
+
+<div class="container">
+  <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="header">
+    <div class="draft-badge" id="draftBadge" style="display:none;">💾 مسودة محفوظة</div>
+    <h1>📋 تسجيل بيانات المعلم</h1>
+    <p>مديرية التربية - سجل الكوادر التعليمية</p>
+  </div>
+
+  <form id="teacherForm" autocomplete="off">
+    <!-- خطوة 1 -->
+    <div class="form-step active" data-step="1">
+      <div class="step-header"><div class="step-number">1</div><div class="step-title">المدرسة والفوج</div></div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>المدرسة <span class="req">*</span></label>
+          <input type="text" name="school" required placeholder="مثال: ابتدائية بيش جرن">
+          <div class="error-text">هذا الحقل مطلوب</div>
+        </div>
+        <div class="form-group"><label>الفوج</label>
+          <select name="shift"><option value="">اختر...</option><option value="صباحي">صباحي</option><option value="مسائي">مسائي</option></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- خطوة 2 -->
+    <div class="form-step" data-step="2">
+      <div class="step-header"><div class="step-number">2</div><div class="step-title">البيانات الشخصية</div></div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>الاسم الثلاثي <span class="req">*</span></label>
+          <input type="text" name="fullName" required placeholder="الاسم واسم الأب والكنية">
+          <div class="error-text">هذا الحقل مطلوب</div>
+        </div>
+        <div class="form-group"><label>اسم الأم ونسبتها</label><input type="text" name="motherName"></div>
+        <div class="form-group"><label>مكان الولادة</label><input type="text" name="birthPlace"></div>
+        <div class="form-group"><label>تاريخ الولادة</label><input type="date" name="birthDate"></div>
+        <div class="form-group"><label>الجنس</label>
+          <select name="gender"><option value="">اختر...</option><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select>
+        </div>
+        <div class="form-group">
+          <label>الرقم الوطني</label>
+          <input type="text" name="nationalId" class="ltr" maxlength="11" placeholder="11 رقماً">
+          <div class="error-text">يجب أن يكون 11 رقماً</div>
+        </div>
+        <div class="form-group">
+          <label>الرقم الذاتي <span class="req">*</span></label>
+          <input type="text" name="selfNumber" class="ltr" required placeholder="مثال: 12345">
+          <div class="error-text">هذا الحقل مطلوب</div>
+        </div>
+        <div class="form-group"><label>الحالة الاجتماعية</label>
+          <select name="maritalStatus"><option value="">اختر...</option><option value="أعزب">أعزب</option><option value="متزوج">متزوج</option><option value="مطلق">مطلق</option><option value="أرمل">أرمل</option></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- خطوة 3 -->
+    <div class="form-step" data-step="3">
+      <div class="step-header"><div class="step-number">3</div><div class="step-title">الوضع الوظيفي</div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>نوع التثبيت</label>
+          <select name="employmentType"><option value="">اختر...</option><option value="مثبت مجالس">مثبت مجالس</option><option value="مثبت قديم">مثبت قديم</option><option value="عقود">عقود</option><option value="عودة مفصولين">عودة مفصولين</option><option value="وكيل">وكيل</option><option value="وكيل ساعات">وكيل ساعات</option></select>
+        </div>
+        <div class="form-group"><label>الصفة الوظيفية</label><input type="text" name="jobDescription"></div>
+        <div class="form-group"><label>العمل المكلف به</label><input type="text" name="assignedWork"></div>
+        <div class="form-group"><label>تاريخ المباشرة</label><input type="date" name="schoolStartDate"></div>
+        <div class="form-group"><label>رقم آخر أمر إداري</label><input type="text" name="lastOrderNumber"></div>
+        <div class="form-group"><label>القدم الوظيفي</label><input type="text" name="seniority" placeholder="مثال: 3 سنوات و5 أشهر"></div>
+      </div>
+    </div>
+
+    <!-- خطوة 4 -->
+    <div class="form-step" data-step="4">
+      <div class="step-header"><div class="step-number">4</div><div class="step-title">التحصيل العلمي</div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>المستوى العلمي</label>
+          <select name="educationLevel"><option value="">اختر...</option><option value="ماجستير">ماجستير</option><option value="دبلوم">دبلوم</option><option value="إجازة">إجازة</option><option value="معهد">معهد</option><option value="ثانوية">ثانوية</option><option value="إعدادية">إعدادية</option><option value="ابتدائي">ابتدائي</option></select>
+        </div>
+        <div class="form-group"><label>الشهادة بالتفصيل</label><input type="text" name="degreeDetail"></div>
+        <div class="form-group"><label>الجهة المانحة</label><input type="text" name="degreeGrantingBody"></div>
+        <div class="form-group"><label>العام</label><input type="text" name="degreeYear" placeholder="مثال: 2015"></div>
+      </div>
+    </div>
+
+    <!-- خطوة 5 -->
+    <div class="form-step" data-step="5">
+      <div class="step-header"><div class="step-number">5</div><div class="step-title">التدريس والنصاب</div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>الصف الذي يدرسه</label><input type="text" name="gradeTaught"></div>
+        <div class="form-group"><label>المادة</label><input type="text" name="subjectTaught"></div>
+        <div class="form-group"><label>النصاب (ساعات)</label><input type="number" name="weeklyLoad" min="0" max="40"></div>
+        <div class="form-group"><label>مدرسة إكمال النصاب</label><input type="text" name="complementSchool"></div>
+        <div class="form-group full"><label>ملاحظات</label><textarea name="notes"></textarea></div>
+      </div>
+    </div>
+
+    <!-- خطوة 6 -->
+    <div class="form-step" data-step="6">
+      <div class="step-header"><div class="step-number">6</div><div class="step-title">المراجعة والحفظ</div></div>
+      <div id="previewBox" style="background:#f9fafc;padding:20px;border-radius:12px;"></div>
+      <div style="text-align:center;margin-top:25px;">
+        <button type="button" class="btn btn-submit" id="submitBtn" onclick="submitTeacher()">💾 حفظ البيانات في Firebase</button>
+      </div>
+    </div>
+
+    <!-- شاشة النجاح -->
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">✓</div>
+      <h2>تم حفظ البيانات بنجاح!</h2>
+      <p id="successDetail"></p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-next" onclick="resetForm()">➕ تسجيل معلم آخر</button>
+        <button class="btn btn-ghost" onclick="location.href='admin.html'">👨‍💼 لوحة المدير</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="nav-buttons" id="navButtons">
+    <button class="btn btn-prev" id="prevBtn" onclick="changeStep(-1)" style="visibility:hidden;">← السابق</button>
+    <span class="step-indicator">الخطوة <span id="currentStepNum">1</span> من 6</span>
+    <button class="btn btn-next" id="nextBtn" onclick="changeStep(1)">التالي →</button>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script>
+let currentStep = 1;
+const totalSteps = 6;
+const form = document.getElementById('teacherForm');
+const DRAFT_KEY = 'teacher_form_draft';
+
+// تهيئة Firebase
+initFirebase((err) => {
+  const status = document.getElementById('connectionStatus');
+  if (err || !firebaseReady) {
+    status.className = 'connection-status offline';
+    status.textContent = '🔴 Firebase غير متصل';
+  } else {
+    status.className = 'connection-status online';
+    status.textContent = '🟢 متصل بـ Firebase';
+    status.style.color = '#27ae60';
+  }
+});
+
+// استعادة المسودة
+window.addEventListener('DOMContentLoaded', () => {
+  const draft = localStorage.getItem(DRAFT_KEY);
+  if (draft) {
+    try {
+      const data = JSON.parse(draft);
+      Object.entries(data).forEach(([k, v]) => {
+        const inp = form.querySelector(`[name="${k}"]`);
+        if (inp) inp.value = v;
+      });
+      document.getElementById('draftBadge').style.display = 'block';
+      showToast('💾 تم استعادة المسودة المحفوظة', 'info');
+    } catch (e) {}
+  }
+  updateDisplay();
+});
+
+// حفظ تلقائي للمسودة
+form.addEventListener('input', () => {
+  const fd = new FormData(form);
+  const data = Object.fromEntries(fd.entries());
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+  document.getElementById('draftBadge').style.display = 'block';
+});
+
+function changeStep(dir) {
+  if (dir === 1 && !validateStep(currentStep)) return;
+  currentStep += dir;
+  if (currentStep < 1) currentStep = 1;
+  if (currentStep > totalSteps) currentStep = totalSteps;
+  updateDisplay();
+}
+
+function updateDisplay() {
+  document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+  const active = document.querySelector(`.form-step[data-step="${currentStep}"]`);
+  if (active) active.classList.add('active');
+  document.getElementById('progressBar').style.width = ((currentStep - 1) / (totalSteps - 1) * 100) + '%';
+  document.getElementById('currentStepNum').textContent = currentStep;
+  document.getElementById('prevBtn').style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+  document.getElementById('nextBtn').style.display = currentStep === totalSteps ? 'none' : 'block';
+  if (currentStep === totalSteps) buildPreview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validateStep(step) {
+  const el = document.querySelector(`.form-step[data-step="${step}"]`);
+  const inputs = el.querySelectorAll('input, select');
+  let ok = true;
+  inputs.forEach(inp => {
+    const errEl = inp.closest('.form-group')?.querySelector('.error-text');
+    let valid = true;
+    if (inp.hasAttribute('required') && !inp.value.trim()) valid = false;
+    // تحقق إضافي: الرقم الوطني 11 رقماً
+    if (inp.name === 'nationalId' && inp.value.trim()) {
+      if (!/^\d{11}$/.test(inp.value.trim())) valid = false;
+    }
+    if (valid) {
+      inp.classList.remove('invalid');
+      inp.classList.add('valid');
+      if (errEl) errEl.classList.remove('show');
+    } else {
+      inp.classList.remove('valid');
+      inp.classList.add('invalid');
+      if (errEl) errEl.classList.add('show');
+      ok = false;
+    }
+  });
+  if (!ok) showToast('⚠️ يرجى تصحيح الحقول المظللة بالأحمر', 'warning');
+  return ok;
+}
+
+function buildPreview() {
+  const fd = new FormData(form);
+  const data = Object.fromEntries(fd.entries());
+  const labels = {
+    school:'المدرسة', shift:'الفوج', fullName:'الاسم الثلاثي', motherName:'اسم الأم',
+    birthPlace:'مكان الولادة', birthDate:'تاريخ الولادة', gender:'الجنس',
+    nationalId:'الرقم الوطني', selfNumber:'الرقم الذاتي', maritalStatus:'الحالة الاجتماعية',
+    employmentType:'نوع التثبيت', jobDescription:'الصفة الوظيفية', assignedWork:'العمل المكلف به',
+    schoolStartDate:'تاريخ المباشرة', lastOrderNumber:'رقم آخر أمر', seniority:'القدم الوظيفي',
+    educationLevel:'المستوى العلمي', degreeDetail:'الشهادة', degreeGrantingBody:'الجهة المانحة',
+    degreeYear:'العام', gradeTaught:'الصف', subjectTaught:'المادة', weeklyLoad:'النصاب',
+    complementSchool:'مدرسة إكمال النصاب', notes:'ملاحظات'
+  };
+  let html = '<h3 style="color:var(--primary);margin-bottom:15px;">📋 مراجعة البيانات قبل الحفظ</h3><table style="width:100%;font-size:0.9rem;border-collapse:collapse;">';
+  let hasData = false;
+  for (const [k, v] of Object.entries(data)) {
+    if (v && labels[k]) {
+      hasData = true;
+      html += `<tr><td style="background:#f0f4f8;padding:9px;font-weight:700;width:40%;border:1px solid #e0e0e0;">${labels[k]}</td><td style="padding:9px;border:1px solid #e0e0e0;">${v}</td></tr>`;
+    }
+  }
+  if (!hasData) html += '<tr><td colspan="2" style="text-align:center;padding:20px;color:#999;">لا توجد بيانات</td></tr>';
+  html += '</table>';
+  document.getElementById('previewBox').innerHTML = html;
+}
+
+async function submitTeacher() {
+  if (!firebaseReady || !db) {
+    showToast('❌ Firebase غير متصل، تحقق من الإنترنت', 'error');
+    return;
+  }
+  if (!confirm('هل أنت متأكد من حفظ بيانات المعلم؟')) return;
+
+  const fd = new FormData(form);
+  const data = Object.fromEntries(fd.entries());
+  data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+  data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+  data.source = 'teacher-form';
+
+  document.getElementById('submitBtn').disabled = true;
+  showLoading('جاري حفظ البيانات في Firebase...');
+  
+  try {
+    const docRef = await db.collection('teachers').add(data);
+    localStorage.removeItem(DRAFT_KEY);
+    document.getElementById('draftBadge').style.display = 'none';
+    form.style.display = 'none';
+    document.getElementById('navButtons').style.display = 'none';
+    document.getElementById('successScreen').classList.add('show');
+    document.getElementById('successDetail').textContent = `تم حفظ البيانات - رقم المستند: ${docRef.id.substring(0, 8)}...`;
+    showToast('✅ تم حفظ بيانات المعلم بنجاح', 'success');
+  } catch (err) {
+    showToast('❌ خطأ في الحفظ: ' + err.message, 'error', 6000);
+  } finally {
+    document.getElementById('submitBtn').disabled = false;
+    hideLoading();
+  }
+}
+
+function resetForm() {
+  if (!confirm('هل تريد تسجيل معلم جديد؟ سيتم مسح البيانات الحالية.')) return;
+  form.reset();
+  localStorage.removeItem(DRAFT_KEY);
+  document.getElementById('draftBadge').style.display = 'none';
+  currentStep = 1;
+  form.style.display = 'block';
+  document.getElementById('navButtons').style.display = 'flex';
+  document.getElementById('successScreen').classList.remove('show');
+  document.querySelectorAll('.valid, .invalid').forEach(el => el.classList.remove('valid', 'invalid'));
+  updateDisplay();
+}
+
+function showLoading(text) {
+  document.getElementById('loadingText').textContent = text || 'جاري التحميل...';
+  document.getElementById('loading').classList.add('show');
+}
+function hideLoading() { document.getElementById('loading').classList.remove('show'); }
+</script>
+</body>
+</html>
